@@ -1,0 +1,45 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: service-c
+spec:
+  hosts:
+  http:
+    - timeout: 3s             # B will timeout waiting, since delay > timeout
+      route:
+        - destination:
+            host: resilience-service-c
+            port:
+              number: 8082
+
+
+
+#route, timeout and retry
+#  http:
+#    - timeout: 3s             # B will timeout waiting, since delay > timeout
+#      retries:                # B will retry
+#        attempts: 2
+#        perTryTimeout: 1s
+#        retryOn: reset,connect-failure,5xx,gateway-error # errors from C that B will consider for retry
+#      route:
+#        - destination:
+#            host: resilience-service-c
+#            port:
+#              number: 8082
+
+#route, timeout
+#  http:
+#    - timeout: 3s             # B will timeout waiting, since delay > timeout
+#      route:
+#        - destination:
+#            host: resilience-service-c
+#            port:
+#              number: 8082
+
+#route
+#  http:
+#    - route:
+#        - destination:
+#            host: resilience-service-c
+#            port:
+#              number: 8082

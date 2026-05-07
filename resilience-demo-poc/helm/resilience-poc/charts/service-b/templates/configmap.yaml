@@ -1,0 +1,36 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "service-b.fullname" . }}-resilience4j-config
+data:
+  application.properties: |
+    {{- if .Values.resilience4j.enabled }}
+    # Circuit Breaker
+    resilience4j.circuitbreaker.instances.serviceC.registerHealthIndicator={{ .Values.resilience4j.circuitbreaker.instances.serviceC.registerHealthIndicator }}
+    resilience4j.circuitbreaker.instances.serviceC.slidingWindowSize={{ .Values.resilience4j.circuitbreaker.instances.serviceC.slidingWindowSize }}
+    resilience4j.circuitbreaker.instances.serviceC.minimumNumberOfCalls={{ .Values.resilience4j.circuitbreaker.instances.serviceC.minimumNumberOfCalls }}
+    resilience4j.circuitbreaker.instances.serviceC.failureRateThreshold={{ .Values.resilience4j.circuitbreaker.instances.serviceC.failureRateThreshold }}
+    resilience4j.circuitbreaker.instances.serviceC.slowCallRateThreshold={{ .Values.resilience4j.circuitbreaker.instances.serviceC.slowCallRateThreshold }}
+    resilience4j.circuitbreaker.instances.serviceC.slowCallDurationThreshold={{ .Values.resilience4j.circuitbreaker.instances.serviceC.slowCallDurationThreshold }}
+    resilience4j.circuitbreaker.instances.serviceC.permittedNumberOfCallsInHalfOpenState={{ .Values.resilience4j.circuitbreaker.instances.serviceC.permittedNumberOfCallsInHalfOpenState }}
+    resilience4j.circuitbreaker.instances.serviceC.automaticTransitionFromOpenToHalfOpenEnabled={{ .Values.resilience4j.circuitbreaker.instances.serviceC.automaticTransitionFromOpenToHalfOpenEnabled }}
+    resilience4j.circuitbreaker.instances.serviceC.waitDurationInOpenState={{ .Values.resilience4j.circuitbreaker.instances.serviceC.waitDurationInOpenState }}
+    {{- range $i, $e := .Values.resilience4j.circuitbreaker.instances.serviceC.recordExceptions }}
+    resilience4j.circuitbreaker.instances.serviceC.recordExceptions[{{ $i }}]={{ $e }}
+    {{- end }}
+
+    # Retry
+    resilience4j.retry.instances.serviceC.maxAttempts={{ .Values.resilience4j.retry.instances.serviceC.maxAttempts }}
+    resilience4j.retry.instances.serviceC.waitDuration={{ .Values.resilience4j.retry.instances.serviceC.waitDuration }}
+    resilience4j.retry.instances.serviceC.enableExponentialBackoff={{ .Values.resilience4j.retry.instances.serviceC.enableExponentialBackoff }}
+    resilience4j.retry.instances.serviceC.exponentialBackoffMultiplier={{ .Values.resilience4j.retry.instances.serviceC.exponentialBackoffMultiplier }}
+    resilience4j.retry.instances.serviceC.exponentialMaxWaitDuration={{ .Values.resilience4j.retry.instances.serviceC.exponentialMaxWaitDuration }}
+    {{- range $i, $e := .Values.resilience4j.retry.instances.serviceC.retryExceptions }}
+    resilience4j.retry.instances.serviceC.retryExceptions[{{ $i }}]={{ $e }}
+    {{- end }}
+
+    # Bulkhead
+    resilience4j.bulkhead.instances.serviceC.maxConcurrentCalls={{ .Values.resilience4j.bulkhead.instances.serviceC.maxConcurrentCalls }}
+    resilience4j.bulkhead.instances.serviceC.maxWaitDuration={{ .Values.resilience4j.bulkhead.instances.serviceC.maxWaitDuration }}
+{{- end }}

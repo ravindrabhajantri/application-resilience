@@ -1,0 +1,17 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: service-c-http-error
+spec:
+  hosts:
+  - service-c
+  http:
+  - route:
+    - destination:
+        host: service-c
+        subset: v1
+    fault:
+      abort:
+        percentage:
+          value: 50.0
+        httpStatus: 500

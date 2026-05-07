@@ -1,0 +1,27 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: DestinationRule
+metadata:
+  name: service-c
+spec:
+  host: resilience-service-c
+  trafficPolicy:
+    outlierDetection:
+      consecutive5xxErrors: 3 # trip after 3× 5xx
+      consecutiveGatewayErrors: 3       # trip after 3× gateway errors (504, 502, 503)
+      interval: 30s                     # scan/count errors every 30s window
+      baseEjectionTime: 20s      # first ejection lasts 30s
+      maxEjectionPercent: 100     # allow ejecting all pods (including last one)
+
+
+
+
+
+
+
+
+#    connectionPool:
+#      http:
+#        http1MaxPendingRequests: 1
+#        maxRequestsPerConnection: 1
+#      tcp:
+#        maxConnections: 1

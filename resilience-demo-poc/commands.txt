@@ -1,0 +1,14 @@
+# Commands for adding logging and externalizing Resilience4j properties
+# Added SLF4J logging to ServiceAController.java
+# Added SLF4J logging to ServiceBController.java
+# Added SLF4J logging to ServiceCController.java
+# Created configmap.yaml for service-a
+# Created configmap.yaml for service-b
+# Removed Resilience4j properties from service-a/src/main/resources/application.properties
+# Removed Resilience4j properties from service-b/src/main/resources/application.properties
+# Modified deployment.yaml for service-a to mount ConfigMap
+# Modified deployment.yaml for service-b to mount ConfigMap
+# Modified values.yaml for service-a to include Resilience4j properties
+# Modified values.yaml for service-b to include Resilience4j properties
+# Modified configmap.yaml for service-a to read from values.yaml
+# Modified configmap.yaml for service-b to read from values.yaml

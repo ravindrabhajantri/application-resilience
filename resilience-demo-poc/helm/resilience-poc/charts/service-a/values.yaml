@@ -1,0 +1,72 @@
+replicaCount: 1
+
+image:
+  repository: service-a
+  pullPolicy: IfNotPresent
+  tag: "3.0"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  name: ""
+
+service:
+  type: NodePort
+  port: 8080
+  nodePort: 30080
+
+resources: {}
+
+livenessProbe:
+  httpGet:
+    path: /actuator/health
+    port: http
+readinessProbe:
+  httpGet:
+    path: /actuator/health
+    port: http
+
+resilience4j:
+  enabled: false
+  circuitbreaker:
+    instances:
+      serviceB:
+        registerHealthIndicator: true
+        minimumNumberOfCalls: 3
+        slidingWindowSize: 5
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: 2s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        recordExceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+          - java.io.IOException
+
+  retry:
+    instances:
+      serviceB:
+        maxAttempts: 3
+        waitDuration: 200ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        exponentialMaxWaitDuration: 1s
+        retryExceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+          - java.io.IOException
+
+  bulkhead:
+    instances:
+      serviceB:
+        maxConcurrentCalls: 10
+        maxWaitDuration: 500ms
+        coreThreadPoolSize: 5       # Min threads
+        maxThreadPoolSize: 10       # Max threads

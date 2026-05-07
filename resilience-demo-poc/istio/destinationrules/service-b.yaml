@@ -1,0 +1,21 @@
+apiVersion: networking.istio.io/v1alpha3
+kind: DestinationRule
+metadata:
+  name: service-b
+spec:
+  host: resilience-service-b
+  trafficPolicy:
+    outlierDetection:
+      consecutive5xxErrors: 3
+      consecutiveGatewayErrors: 3  #catch 504 timeouts
+      interval: 5s
+      baseEjectionTime: 30s
+      maxEjectionPercent: 100
+
+
+#    connectionPool:
+#      http:
+#        http1MaxPendingRequests: 1
+#        maxRequestsPerConnection: 10
+#      tcp:
+#        maxConnections: 1

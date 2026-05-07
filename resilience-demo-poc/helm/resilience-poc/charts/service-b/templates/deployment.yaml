@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "service-b.fullname" . }}
+  labels:
+    {{- include "service-b.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "service-b.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "service-b.selectorLabels" . | nindent 8 }}
+        version: v1
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "service-b.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8081
+              protocol: TCP
+          env:
+            - name: RESILIENCE4J_ENABLED
+              value: "{{ .Values.resilience4j.enabled }}"
+            {{- if not .Values.resilience4j.enabled }}
+            - name: SPRING_PROFILES_ACTIVE
+              value: "{{ if .Values.resilience4j.enabled }}resilience{{ else }}default{{ end }}"
+            - name: SPRING_AUTOCONFIGURE_EXCLUDE
+              value: "io.github.resilience4j.springboot3.circuitbreaker.autoconfigure.CircuitBreakerAutoConfiguration,io.github.resilience4j.springboot3.bulkhead.autoconfigure.BulkHeadAutoConfiguration,io.github.resilience4j.springboot3.retry.autoconfigure.RetryAutoConfiguration"
+            {{- end }}
+#            {{- if .Values.resilience4j.enabled }}
+            - name: SPRING_CONFIG_ADDITIONAL_LOCATION
+              value: "file:/workspace/config/"
+#            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+#          {{- if .Values.resilience4j.enabled }}
+          volumeMounts:
+            - name: config-volume
+              mountPath: /workspace/config
+#          {{- end }}
+#      {{- if .Values.resilience4j.enabled }}
+      volumes:
+        - name: config-volume
+          configMap:
+            name: {{ include "service-b.fullname" . }}-resilience4j-config
+#      {{- end }}
